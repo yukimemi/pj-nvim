@@ -1,5 +1,5 @@
 name = "pj-nvim"
-version = "0.1.0"
+version = "0.2.0"
 
 # Neovim plugin layer. Brings the CI matrix (3 OS x nvim
 # stable/nightly), the stylua lint gate, and the Lua formatting
@@ -47,6 +47,16 @@ paths = ["actions.rhysd_action_setup_vim", "actions.stylua_action", "nvim.test_r
 # which is the whole reason this layer is worth having.
 [[file]]
 src = ".github/workflows/ci.yml.tera"
+how = "overwrite"
+when = "always"
+
+# Release on a `VERSION` bump: pushes `vX.Y.Z` and publishes a GitHub
+# Release with generated notes. A plugin has no manifest, so the
+# version lives in a top-level `VERSION` file the consumer creates; no
+# `VERSION`, no tag, so the rollout of this file tags nothing by
+# itself. Same `.tera` protection as ci.yml.
+[[file]]
+src = ".github/workflows/auto-tag.yml.tera"
 how = "overwrite"
 when = "always"
 
