@@ -13,6 +13,7 @@ policy — that is what this layer carries.
 | File | Mode | Notes |
 |---|---|---|
 | `.github/workflows/ci.yml` | overwrite, always | 3 OS x nvim stable/nightly test matrix + a `stylua --check` lint job |
+| `.github/workflows/auto-tag.yml` | overwrite, always | On a `VERSION` bump on `main`: push `vX.Y.Z` and publish a GitHub Release. No `VERSION` file, no tag |
 | `.stylua.toml` | overwrite, always | Shared formatting policy |
 | `.styluaignore` | overwrite, once | Seeds `deps/`; consumer-owned afterwards |
 | `.kata/vars.toml` | merge-toml, once | Action pins + `nvim.test_runner` |
