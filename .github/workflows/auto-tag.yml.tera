@@ -41,9 +41,11 @@ jobs:
           fetch-depth: 0
           token: {% raw %}${{ secrets.KATA_APPLY_TOKEN }}{% endraw %}
 
-      # Only a well-formed `X.Y.Z` (optionally `-pre`) counts; an absent
-      # or malformed file reads as empty and never tags. The pre-push
-      # commit may lack the file, which reads as a bump from nothing.
+      # Only a file whose first line is exactly a SemVer `X.Y.Z` (no leading
+      # zeros, optionally `-pre`) counts; anything else reads as empty and
+      # never tags. The pre-push commit may lack the file, which reads as a
+      # bump from nothing; so does a force-pushed-away one that can no longer
+      # be fetched (the tag-exists check below keeps that idempotent).
       - name: Detect version bump
         id: ver
         shell: bash
@@ -52,14 +54,14 @@ jobs:
         run: |
           set -euo pipefail
           extract() {
-            tr -d '[:space:]' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' || true
+            head -n1 | tr -d '\r' \
+              | grep -E '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$' || true
           }
           NEW=$( (cat VERSION 2>/dev/null || true) | extract)
           OLD=
           if [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-            if ! git cat-file -e "$BEFORE^{commit}"; then
-              git fetch --no-tags origin "$BEFORE"
-            fi
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
+              || git fetch --no-tags origin "$BEFORE" 2>/dev/null || true
             OLD=$( (git show "$BEFORE:VERSION" 2>/dev/null || true) | extract)
           fi
           echo "new=$NEW" >> "$GITHUB_OUTPUT"
