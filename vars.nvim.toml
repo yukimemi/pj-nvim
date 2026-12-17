@@ -10,7 +10,7 @@
 
 [actions]
 # renovate: datasource=github-tags depName=rhysd/action-setup-vim
-rhysd_action_setup_vim = "v1.6.1"
+rhysd_action_setup_vim = "v1.6.2"
 # renovate: datasource=github-tags depName=JohnnyMorganz/stylua-action
 stylua_action = "v4.1.0"
 
